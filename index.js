@@ -88,6 +88,7 @@ const configFrom = (settings) => {
     yearFrom,
     yearTo,
     excludeGenres: parseGenreList(settings.excludeGenres),
+    includeGenres: parseGenreList(settings.includeGenres),
     shuffle: settings.shuffle === true,
     fridaysOnly: settings.fridaysOnly === true,
   };
@@ -206,7 +207,7 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // A whole-word match, so "House" skips House and Deep House but not Warehouse,
 // and "Drum & Bass" matches however that genre happens to be punctuated.
-const genreExcluded = (genre, terms) => {
+const genreMatches = (genre, terms) => {
   const name = normaliseGenre(genre);
   if (!name) return false;
   return terms.some((term) => {
@@ -218,12 +219,20 @@ const genreExcluded = (genre, terms) => {
 
 const excludedByGenre = (album, cfg) => {
   if (!cfg.excludeGenres.length) return false;
-  return albumGenres(album).some((genre) => genreExcluded(genre, cfg.excludeGenres));
+  return albumGenres(album).some((genre) => genreMatches(genre, cfg.excludeGenres));
+};
+
+// "Only these genres" needs a match. A release with no genre can't be confirmed,
+// so it is skipped while this list has something in it.
+const includedByGenre = (album, cfg) => {
+  if (!cfg.includeGenres.length) return true;
+  return albumGenres(album).some((genre) => genreMatches(genre, cfg.includeGenres));
 };
 
 const albumAllowed = (album, cfg) => {
   const created = Number(album.createdAt || 0);
   if (!created) return false;
+  if (!includedByGenre(album, cfg)) return false;
   if (excludedByGenre(album, cfg)) return false;
   if (cfg.addedFromMs != null && created < cfg.addedFromMs) return false;
   if (cfg.yearFrom != null || cfg.yearTo != null) {
@@ -379,6 +388,7 @@ const scopeText = (cfg) => {
     parts.push(`released ${cfg.yearTo} or earlier`);
   }
   if (cfg.maxTracks > 0) parts.push(`up to ${cfg.maxTracks} tracks`);
+  if (cfg.includeGenres.length) parts.push(`only ${cfg.includeGenres.join(", ")}`);
   if (cfg.excludeGenres.length) parts.push(`skipping ${cfg.excludeGenres.join(", ")}`);
   return parts.join(", ");
 };
@@ -392,7 +402,7 @@ const run = async ({ api, settings, dataFolder }) => {
   if (!selection.tracks.length) {
     return {
       message:
-        `No releases with at least ${cfg.minTracks} available tracks matched ` +
+        `No releases with at least ${cfg.minTracks} available ${cfg.minTracks === 1 ? "track" : "tracks"} matched ` +
         `(${scopeText(cfg)}). Left the playlist unchanged.`,
       changed: false,
     };
@@ -482,7 +492,7 @@ export default {
     if (!selection.tracks.length) {
       return {
         message: clip(
-          `Connected. No releases with at least ${cfg.minTracks} available tracks matched ` +
+          `Connected. No releases with at least ${cfg.minTracks} available ${cfg.minTracks === 1 ? "track" : "tracks"} matched ` +
             `(${scopeText(cfg)}).`,
           480,
         ),

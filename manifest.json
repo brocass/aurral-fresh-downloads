@@ -1,9 +1,9 @@
 {
   "id": "fresh-downloads",
   "name": "Fresh Downloads",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "api": 1,
-  "description": "Keeps a playlist filled with tracks from your most recently added albums and EPs, from the library sources you choose, limited by release years, album count, and total tracks.",
+  "description": "Keeps a playlist filled with tracks from your most recently added albums and EPs, from the library sources you choose, limited by release years, genres, album count, and total tracks.",
   "uses": [
     "Aurral's API",
     "Your Library"
@@ -70,6 +70,14 @@
       "required": false,
       "placeholder": "2026",
       "help": "Newest release year to include. Blank means no upper limit."
+    },
+    {
+      "key": "includeGenres",
+      "label": "Only these genres",
+      "type": "text",
+      "required": false,
+      "placeholder": "House, Techno",
+      "help": "Comma-separated genres to allow. Blank means all genres. When set, releases with no genre are skipped, and a release must also not match Genres to skip."
     },
     {
       "key": "excludeGenres",

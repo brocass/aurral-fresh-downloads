@@ -2,7 +2,7 @@
 
 An [Aurral](https://github.com/omacom-io/aurral) playlist plugin that keeps a static playlist filled with tracks from your most recently added albums and EPs.
 
-You choose where the music comes from, how recently it was added, which release years and genres are allowed, how many releases to use, and a hard cap on the total number of tracks.
+You choose where the music comes from, how recently it was added, which release years are allowed, which genres to keep or skip, how many releases to use, and a hard cap on the total number of tracks.
 
 ## Why
 
@@ -35,6 +35,7 @@ If you change **Playlist name**, the plugin renames the playlist it already mana
 | **Added in the last (days)** | Only releases added to the Library in the last N days. Blank means any time. |
 | **Release year from** | Oldest release year to include. Blank means no lower limit. |
 | **Release year to** | Newest release year to include. Blank means no upper limit. |
+| **Only these genres** | Comma-separated genres to allow. Blank means all. When set, a release must match one of these, so releases with no genre are skipped. |
 | **Genres to skip** | Comma-separated genres you don't want, like `House, Dubstep`. Matches whole words, so `House` also skips Deep House and Tech House, but not Warehouse. Releases with no genre are kept. |
 | **Maximum tracks in playlist** | Caps the playlist after the newest matching releases are picked. `0` or blank means no limit. |
 | **Include Aurral Library** | Use albums Aurral downloaded and manages. |
@@ -48,8 +49,9 @@ Turn on at least one of **Include Aurral Library** and **Include Read-only folde
 
 ## How tracks are chosen
 
-- Releases are read from the Library, newest added first, then filtered by the added-date window, release years, minimum track count, and the genres you skip.
-- Genre matching uses the genres Aurral has for each release (the same tags behind Aurral's genre pages and filters), ignoring case and punctuation. A term matches a whole word or phrase, so `House` skips House and Deep House but leaves Warehouse alone.
+- Releases are read from the Library, newest added first, then filtered by the added-date window, release years, minimum track count, and the genres you allow or skip.
+- Genre matching uses the genres Aurral has for each release (the same tags behind Aurral's genre pages and filters), ignoring case and punctuation. A term matches a whole word or phrase, so `House` matches House and Deep House but leaves Warehouse alone.
+- With **Only these genres** set, a release must match at least one of them, so a release with no genre is skipped. **Genres to skip** then removes anything that matches, even if it also matched the allow list.
 - Only tracks that are available in the Library index are used.
 - Files that came from an Aurral **Flow** are never used. Flows are temporary, so a cleaned-up flow cannot leave missing tracks in the playlist.
 - The track cap is applied deterministically (newest releases first), so a run with no new music produces the same track set. Shuffle only changes the order.
