@@ -18,9 +18,11 @@ Aurral's built-in playlist flows pick from Discover, Library, Trending, New rele
    ```
 
 3. Turn on **Admin access** (Aurral API) for the plugin — it needs it to read the Library and maintain the playlist.
-4. Set the options below, press **Test** for a side-effect-free preview, then enable the plugin.
+4. Set the options below and press **Test**. On the first press it creates the playlist immediately and shows what it picked; after that, Test is a side-effect-free preview. Then enable the plugin.
 
-The playlist is created on the first run and appears under **Playlists**. **Refresh Now** is in the playlist's **⋯ menu**. The plugin also refreshes on its schedule.
+The playlist appears under **Playlists** as soon as it is created. **Refresh Now** is in the playlist's **⋯ menu**. The plugin also refreshes on its schedule.
+
+Aurral has no hook for "the plugin was just enabled", so without pressing Test the first scheduled run can be up to 15 minutes away.
 
 If you change **Playlist name**, the plugin renames the playlist it already manages instead of creating another one.
 

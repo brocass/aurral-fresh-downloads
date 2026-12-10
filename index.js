@@ -407,6 +407,15 @@ export default {
   async test(input) {
     if (!input.api) throw new Error("Turn on Admin access for this plugin in Settings > Plugins.");
     const cfg = configFrom(input.settings || {});
+    // Aurral has no hook for "the plugin was just turned on", so the first
+    // scheduled run can be up to 15 minutes away. Create the playlist on the
+    // first Test instead, then keep Test as a side-effect-free preview.
+    const state = await readState(input.dataFolder);
+    const existing = state.playlistId ? await waitForPlaylist(input.api, state.playlistId) : null;
+    if (!existing) {
+      const result = await run(input);
+      return { message: clip(`${result.message} Find it under Playlists.`, 480) };
+    }
     const selection = await buildSelection(input.api, cfg);
     if (!selection.tracks.length) {
       return {
