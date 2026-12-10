@@ -1,7 +1,7 @@
 {
   "id": "fresh-downloads",
   "name": "Fresh Downloads",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "api": 1,
   "description": "Keeps a playlist filled with tracks from your most recently added albums and EPs, from the library sources you choose, limited by release years, album count, and total tracks.",
   "uses": [
@@ -70,6 +70,14 @@
       "required": false,
       "placeholder": "2026",
       "help": "Newest release year to include. Blank means no upper limit."
+    },
+    {
+      "key": "excludeGenres",
+      "label": "Genres to skip",
+      "type": "text",
+      "required": false,
+      "placeholder": "House, Dubstep",
+      "help": "Comma-separated genres you don't want. Matches whole words, so House also skips Deep House. Releases with no genre are kept."
     },
     {
       "key": "minTracks",

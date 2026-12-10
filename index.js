@@ -43,6 +43,12 @@ const releaseYear = (album) => {
   return year >= 1000 && year <= 2999 ? year : null;
 };
 
+const parseGenreList = (value) =>
+  String(value == null ? "" : value)
+    .split(/[,\n]/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+
 const configFrom = (settings) => {
   const now = Date.now();
   const playlistName =
@@ -81,6 +87,7 @@ const configFrom = (settings) => {
       lookbackDays == null ? null : dayStart(now) - (lookbackDays - 1) * DAY,
     yearFrom,
     yearTo,
+    excludeGenres: parseGenreList(settings.excludeGenres),
     shuffle: settings.shuffle === true,
     fridaysOnly: settings.fridaysOnly === true,
   };
@@ -161,9 +168,63 @@ const writeState = async (dataFolder, state) => {
   await writeFile(path.join(dataFolder, STATE_FILE), JSON.stringify(state, null, 2));
 };
 
+// Mirrors the places Aurral itself reads genres from when it indexes a release.
+const GENRE_PATHS = [
+  ["genres"],
+  ["genre"],
+  ["common", "genres"],
+  ["common", "genre"],
+  ["tags", "genres"],
+  ["tags", "genre"],
+];
+
+const albumGenres = (album) => {
+  const metadata = album && album.metadata;
+  if (!metadata || typeof metadata !== "object") return [];
+  const found = new Set();
+  for (const parts of GENRE_PATHS) {
+    let value = metadata;
+    for (const part of parts) {
+      value = value && typeof value === "object" ? value[part] : undefined;
+    }
+    if (value == null) continue;
+    for (const entry of Array.isArray(value) ? value : String(value).split(";")) {
+      const text = String(entry == null ? "" : entry).trim();
+      if (text) found.add(text);
+    }
+  }
+  return [...found];
+};
+
+const normaliseGenre = (value) =>
+  String(value == null ? "" : value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// A whole-word match, so "House" skips House and Deep House but not Warehouse,
+// and "Drum & Bass" matches however that genre happens to be punctuated.
+const genreExcluded = (genre, terms) => {
+  const name = normaliseGenre(genre);
+  if (!name) return false;
+  return terms.some((term) => {
+    const wanted = normaliseGenre(term);
+    if (!wanted) return false;
+    return new RegExp(`(^| )${escapeRegExp(wanted)}( |$)`).test(name);
+  });
+};
+
+const excludedByGenre = (album, cfg) => {
+  if (!cfg.excludeGenres.length) return false;
+  return albumGenres(album).some((genre) => genreExcluded(genre, cfg.excludeGenres));
+};
+
 const albumAllowed = (album, cfg) => {
   const created = Number(album.createdAt || 0);
   if (!created) return false;
+  if (excludedByGenre(album, cfg)) return false;
   if (cfg.addedFromMs != null && created < cfg.addedFromMs) return false;
   if (cfg.yearFrom != null || cfg.yearTo != null) {
     const year = releaseYear(album);
@@ -318,6 +379,7 @@ const scopeText = (cfg) => {
     parts.push(`released ${cfg.yearTo} or earlier`);
   }
   if (cfg.maxTracks > 0) parts.push(`up to ${cfg.maxTracks} tracks`);
+  if (cfg.excludeGenres.length) parts.push(`skipping ${cfg.excludeGenres.join(", ")}`);
   return parts.join(", ");
 };
 
