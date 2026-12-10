@@ -18,7 +18,7 @@ const dayStart = (ms) => {
 
 const optionalDays = (value) => {
   const text = String(value == null ? "" : value).trim();
-  if (!text) return null;
+  if (!text || Number(text) === 0) return null;
   const n = Number(text);
   if (!Number.isFinite(n)) {
     throw new Error("Added in the last (days) must be a number, or blank for any time.");
@@ -73,7 +73,7 @@ const configFrom = (settings) => {
   if (includeReadOnly) sources.push("readonly");
   return {
     playlistName,
-    maxReleases: asInt(settings.maxReleases, 8, 1, 100),
+    maxReleases: asInt(settings.maxReleases, 0, 0, 10000),
     maxTracks: asInt(settings.maxTracks, 0, 0, 5000),
     minTracks: asInt(settings.minTracks, 2, 1, 50),
     tracksPerRelease: asInt(settings.tracksPerRelease, 0, 0, 100),
@@ -251,7 +251,8 @@ const pickFromSource = async (api, cfg, source) => {
   const picked = [];
   let page = 1;
   let done = false;
-  while (!done && picked.length < cfg.maxReleases && page <= 20) {
+  const limit = cfg.maxReleases > 0 ? cfg.maxReleases : Number.POSITIVE_INFINITY;
+  while (!done && picked.length < limit && page <= 100) {
     const data = await apiGet(
       api,
       `/library?kind=albums&sort=newest&availableOnly=true` +
@@ -261,7 +262,7 @@ const pickFromSource = async (api, cfg, source) => {
     if (!items.length) break;
     let matched = 0;
     for (const album of items) {
-      if (picked.length >= cfg.maxReleases) break;
+      if (picked.length >= limit) break;
       if (!albumAllowed(album, cfg)) continue;
       picked.push(album);
       matched += 1;
@@ -292,7 +293,7 @@ const pickAlbums = async (api, cfg) => {
     const byDate = Number(b.createdAt || 0) - Number(a.createdAt || 0);
     return byDate || Number(b.id || 0) - Number(a.id || 0);
   });
-  return all.slice(0, cfg.maxReleases);
+  return cfg.maxReleases > 0 ? all.slice(0, cfg.maxReleases) : all;
 };
 
 const tracksForAlbum = async (api, album, cfg) => {

@@ -1,7 +1,7 @@
 {
   "id": "fresh-downloads",
   "name": "Fresh Downloads",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "api": 1,
   "description": "Keeps a playlist filled with tracks from your most recently added albums and EPs, from the library sources you choose, limited by release years, genres, album count, and total tracks.",
   "uses": [
@@ -22,8 +22,8 @@
       "label": "Albums/EPs to use",
       "type": "number",
       "required": false,
-      "placeholder": "8",
-      "help": "How many of the newest matching releases may feed the playlist."
+      "placeholder": "20",
+      "help": "How many of the newest matching releases may feed the playlist. 0 or blank means no limit."
     },
     {
       "key": "lookbackDays",
@@ -31,7 +31,7 @@
       "type": "number",
       "required": false,
       "placeholder": "30",
-      "help": "Only releases added to the Library in the last N days. Blank means any time."
+      "help": "Only releases added to the Library in the last N days. 0 or blank means any time."
     },
     {
       "key": "maxTracks",

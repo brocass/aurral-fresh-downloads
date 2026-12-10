@@ -31,8 +31,8 @@ If you change **Playlist name**, the plugin renames the playlist it already mana
 | Setting | What it does |
 | --- | --- |
 | **Playlist name** | The playlist Aurral keeps up to date. Created if it does not exist. |
-| **Albums/EPs to use** | How many of the newest matching releases may feed the playlist. |
-| **Added in the last (days)** | Only releases added to the Library in the last N days. Blank means any time. |
+| **Albums/EPs to use** | How many of the newest matching releases may feed the playlist. `0` or blank means no limit. |
+| **Added in the last (days)** | Only releases added to the Library in the last N days. `0` or blank means any time. |
 | **Release year from** | Oldest release year to include. Blank means no lower limit. |
 | **Release year to** | Newest release year to include. Blank means no upper limit. |
 | **Only these genres** | Comma-separated genres to allow. Blank means all. When set, a release must match one of these, so releases with no genre are skipped. |
