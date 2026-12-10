@@ -1,6 +1,6 @@
 # Fresh Downloads
 
-An [Aurral](https://github.com/omacom-io/aurral) playlist plugin that keeps a static playlist filled with tracks from your most recently added albums and EPs.
+An [Aurral](https://github.com/lklynet/aurral) playlist plugin that keeps a static playlist filled with tracks from your most recently added albums and EPs.
 
 You choose where the music comes from, how recently it was added, which release years are allowed, which genres to keep or skip, how many releases to use, and a hard cap on the total number of tracks.
 
