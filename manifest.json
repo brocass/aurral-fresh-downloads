@@ -1,0 +1,119 @@
+{
+  "id": "fresh-downloads",
+  "name": "Fresh Downloads",
+  "version": "1.2.1",
+  "api": 1,
+  "description": "Keeps a playlist filled with tracks from your most recently added albums and EPs, from the library sources you choose, limited by release years, album count, and total tracks.",
+  "uses": [
+    "Aurral's API",
+    "Your Library"
+  ],
+  "settings": [
+    {
+      "key": "playlistName",
+      "label": "Playlist name",
+      "type": "text",
+      "required": false,
+      "placeholder": "Fresh Downloads",
+      "help": "The playlist Aurral keeps up to date. It is created if it does not exist, so use a name you are not already using."
+    },
+    {
+      "key": "maxReleases",
+      "label": "Albums/EPs to use",
+      "type": "number",
+      "required": false,
+      "placeholder": "8",
+      "help": "How many of the newest matching releases may feed the playlist."
+    },
+    {
+      "key": "lookbackDays",
+      "label": "Added in the last (days)",
+      "type": "number",
+      "required": false,
+      "placeholder": "30",
+      "help": "Only releases added to the Library in the last N days. Blank means any time."
+    },
+    {
+      "key": "maxTracks",
+      "label": "Maximum tracks in playlist",
+      "type": "number",
+      "required": false,
+      "placeholder": "50",
+      "help": "Caps the playlist after the newest matching releases are picked. 0 or blank means no limit."
+    },
+    {
+      "key": "includeAurral",
+      "label": "Include Aurral Library",
+      "type": "boolean",
+      "required": false,
+      "help": "Turn on to use albums Aurral downloaded and manages. Leave off to use only your read-only folders."
+    },
+    {
+      "key": "includeReadOnly",
+      "label": "Include Read-only folders",
+      "type": "boolean",
+      "required": false,
+      "help": "Turn on to use the folders you added as read-only, such as /mnt/pool/Music/Music. Leave off to use only Aurral's downloads."
+    },
+    {
+      "key": "yearFrom",
+      "label": "Release year from",
+      "type": "number",
+      "required": false,
+      "placeholder": "2025",
+      "help": "Oldest release year to include. Use this to keep old albums out. Blank means no lower limit."
+    },
+    {
+      "key": "yearTo",
+      "label": "Release year to",
+      "type": "number",
+      "required": false,
+      "placeholder": "2026",
+      "help": "Newest release year to include. Blank means no upper limit."
+    },
+    {
+      "key": "minTracks",
+      "label": "Minimum tracks per release",
+      "type": "number",
+      "required": false,
+      "placeholder": "2",
+      "help": "Skips singles. 2 ignores single-track releases; 4 or more focuses on EPs and albums."
+    },
+    {
+      "key": "tracksPerRelease",
+      "label": "Tracks per release",
+      "type": "number",
+      "required": false,
+      "placeholder": "0",
+      "help": "0 takes every available track from each release."
+    },
+    {
+      "key": "shuffle",
+      "label": "Shuffle track order",
+      "type": "boolean",
+      "required": false,
+      "help": "Off keeps album order, newest release first."
+    },
+    {
+      "key": "fridaysOnly",
+      "label": "Only refresh on Fridays",
+      "type": "boolean",
+      "required": false,
+      "help": "Off refreshes every 24 hours. On refreshes weekly on Friday, in the server's time zone."
+    }
+  ],
+  "test": true,
+  "actions": [
+    {
+      "id": "refresh",
+      "label": "Refresh Now",
+      "target": "playlist"
+    }
+  ],
+  "events": [],
+  "downloadSource": null,
+  "importList": null,
+  "radio": false,
+  "schedule": "24h",
+  "apiAccess": true
+}
